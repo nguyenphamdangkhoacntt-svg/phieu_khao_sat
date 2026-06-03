@@ -152,7 +152,7 @@ export function parseExcelBuffer(buffer: Buffer): ParsedRow[] {
         parsed.updated_date = parseExcelDate(value)
       } else {
         const strVal = value != null ? String(value).trim() : null
-        ;(parsed as Record<string, string | null>)[field] = strVal || null
+      ;(parsed as unknown as Record<string, string | null>)[field] = strVal || null
       }
     }
 
