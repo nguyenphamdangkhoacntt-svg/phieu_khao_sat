@@ -1,5 +1,4 @@
 'use client'
-
 import { useEffect, useState } from 'react'
 
 interface StatCardProps {
@@ -11,10 +10,10 @@ interface StatCardProps {
   suffix?: string
 }
 
-function useCountUp(target: number, duration = 1200, delay = 0) {
+function useCountUp(target: number | null, duration = 1200, delay = 0) {
   const [current, setCurrent] = useState(0)
-
   useEffect(() => {
+    if (target === null) return
     const timeout = setTimeout(() => {
       if (target === 0) { setCurrent(0); return }
       const start = Date.now()
@@ -29,35 +28,48 @@ function useCountUp(target: number, duration = 1200, delay = 0) {
     }, delay)
     return () => clearTimeout(timeout)
   }, [target, duration, delay])
-
   return current
 }
 
 export function StatCard({ label, value, icon, color, delay = 0, suffix }: StatCardProps) {
   const isNumber = typeof value === 'number'
-  const displayValue = isNumber ? useCountUp(value, 1000, delay) : value
+  const animatedNumber = useCountUp(isNumber ? (value as number) : null, 1000, delay)
+
+  const displayValue = isNumber
+    ? animatedNumber.toLocaleString('vi-VN')
+    : value
 
   return (
     <div
       className="animate-fade-in"
       style={{ animationDelay: `${delay}ms`, opacity: 0 }}
     >
-      <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <p className="text-sm font-medium text-gray-500 mb-1">{label}</p>
-            <p className="text-3xl font-bold text-gray-900" style={{ fontFamily: 'Lexend, sans-serif' }}>
-              {isNumber ? displayValue.toLocaleString('vi-VN') : displayValue}
-              {suffix && <span className="text-base font-normal text-gray-400 ml-1">{suffix}</span>}
-            </p>
-          </div>
+      <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
+        
+        <div className="flex items-center justify-between mb-2 sm:mb-3">
+          <p className="text-xs sm:text-sm font-medium text-gray-500 truncate">
+            {label}
+          </p>
+
           <div
-            className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0"
             style={{ backgroundColor: color + '15', color }}
           >
             {icon}
           </div>
         </div>
+
+        <p
+          className="text-2xl sm:text-3xl font-bold text-gray-900 leading-none break-words"
+          style={{ fontFamily: 'Lexend, sans-serif' }}
+        >
+          {displayValue}
+          {suffix && (
+            <span className="text-sm sm:text-base font-normal text-gray-400 ml-1">
+              {suffix}
+            </span>
+          )}
+        </p>
       </div>
     </div>
   )
